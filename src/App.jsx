@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import StatusBar from "./components/StatusBar.jsx";
 import SearchHeader from "./components/SearchHeader.jsx";
 import AssistantBar from "./components/AssistantBar.jsx";
@@ -25,9 +25,33 @@ export default function App() {
   const [chatStarted, setChatStarted] = useState(false);
   const [followUps, setFollowUps] = useState([]);
 
+  // Cross-platform back: opening a service or the assistant adds a history
+  // entry, so the system back (Android back button / gesture, iOS browser
+  // swipe) closes it instead of leaving the app.
+  useEffect(() => {
+    function onBack(e) {
+      const s = e.state || {};
+      setService(s.service ?? null);
+      setChatOpen(!!s.chat);
+    }
+    window.addEventListener("popstate", onBack);
+    return () => window.removeEventListener("popstate", onBack);
+  }, []);
+
+  function openService(id) {
+    setService(id);
+    window.history.pushState({ service: id }, "");
+  }
+
+  function closeService() {
+    if (window.history.state?.service) window.history.back();
+    else setService(null);
+  }
+
   function changeTab(next) {
     setTab(next);
     setService(null);
+    if (window.history.state?.service) window.history.replaceState({}, "");
   }
 
   // Re-adding the same product (e.g. after changing measurements) updates its quantity
@@ -38,6 +62,12 @@ export default function App() {
   function openChat() {
     setChatStarted(true);
     setChatOpen(true);
+    window.history.pushState({ service, chat: true }, "");
+  }
+
+  function minimizeChat() {
+    if (window.history.state?.chat) window.history.back();
+    else setChatOpen(false);
   }
 
   function sendFollowUp(text) {
@@ -66,7 +96,7 @@ export default function App() {
   function renderTab() {
     switch (tab) {
       case "me":
-        return <MeScreen services={SERVICES} onOpenService={setService} />;
+        return <MeScreen services={SERVICES} onOpenService={openService} />;
       case "store":
         return <PlaceholderScreen title="Store Mode" />;
       case "cart":
@@ -89,7 +119,7 @@ export default function App() {
             chat={CHAT}
             followUps={followUps}
             onSend={sendFollowUp}
-            onMinimize={() => setChatOpen(false)}
+            onMinimize={minimizeChat}
           />
         ) : null}
 
@@ -97,12 +127,12 @@ export default function App() {
           {/* Home stays mounted so its scroll position is kept */}
           <main className="screen" hidden={!onHome}>
             <SearchHeader onCart={() => changeTab("cart")} />
-            <HomeScreen onOpenService={setService} />
+            <HomeScreen onOpenService={openService} />
           </main>
 
           {!onHome && (
             <main className="screen" key={`${tab}-${service}`}>
-              <SearchHeader onBack={service ? () => setService(null) : undefined} onCart={() => changeTab("cart")} />
+              <SearchHeader onBack={service ? closeService : undefined} onCart={() => changeTab("cart")} />
               {service ? renderService() : renderTab()}
             </main>
           )}

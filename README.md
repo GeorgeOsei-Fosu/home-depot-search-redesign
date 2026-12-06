@@ -23,6 +23,14 @@ A clickable prototype of a redesigned Home Depot mobile home screen, built from 
   - Opening a service from Me keeps the Me tab highlighted, so you don't lose your place.
   - Each service opens on the tool itself, not a promotion: rental availability, a working calculator, a booking form, and a video list.
 
+## Platform approach: cross-platform
+
+The redesign uses **one shared design for iPhone and Android**, built around Home Depot's brand, rather than two separate native designs that follow Apple's and Google's guidelines.
+
+- **Why:** for a retail app, a consistent brand matters more than platform-specific styling. One design system is also cheaper and faster to build, and both phones get new features at the same time.
+- **Speed for the user:** modern cross-platform apps feel about as fast as native ones for screens like these (lists, forms, product cards). The bigger speed gain comes from replacing the original app's in-app browser pages and second login with real app screens.
+- **Platform behavior is kept:** the phone's own back gesture works (Android back, iPhone swipe in the browser). It closes a service or the assistant instead of leaving the app.
+
 ## Try it
 
 | Do this | What happens |
